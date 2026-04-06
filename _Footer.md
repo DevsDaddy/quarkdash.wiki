@@ -1,0 +1,1 @@
+[Home](https://github.com/DevsDaddy/quarkdash/wiki) | [Get Started](https://github.com/DevsDaddy/quarkdash/wiki/Get-Started)| [NPM](https://www.npmjs.com/package/quarkdash) | [Algorithm Overview](https://github.com/DevsDaddy/quarkdash/wiki/Algorithm-overview) | [Contacts](mailto:ilya@neurosell.top)
