@@ -1,5 +1,5 @@
 ### JSON encryption
-```
+```typescript
 /* Import modules */
 import {CipherType, QuarkDash, QuarkDashUtils} from "../src";
 
@@ -24,7 +24,7 @@ const dec = await server.decrypt(enc);
 ```
 
 ### Basic tests
-```
+```typescript
 import {CipherType, QuarkDash, QuarkDashUtils} from "../src";
 
 describe('QuarkDash crypto algorithm tests', () => {
