@@ -22,33 +22,33 @@
 ## Brief description of the algorithm steps
 **Let's look at Step-by-step algorithm:**
 1. **Key pair generation (Ring-LWE):**
-- Select polynomials: uniform a, small s and e.
-- Calculate b = a ⊗ s + e.
-- Public key: (a, b), private: s.
+- Select polynomials: ``uniform a``, small ``s`` and ``e``.
+- Calculate ``b = a ⊗ s + e``.
+- Public key: ``(a, b)``, private: ``s``.
 
 2. **Session establishment (KEM):**
-- Initiator (for example client):
-- - Generates small s', e', calculates u = a ⊗ s' + e'.
-- - Calculates w = b ⊗ s', rounds to bits → shared secret ss.
-- - Sends u (ciphertext).
-- Recipient (for example server):
-- - Given s, calculates w' = u ⊗ s, rounds to bits → same ss.
+- **Initiator (for example client)**:
+- - Generates small ``s'``, ``e'``, calculates ``u = a ⊗ s' + e'``.
+- - Calculates ``w = b ⊗ s'``, rounds to bits → shared secret ss.
+- - Sends ``u`` (ciphertext).
+- **Recipient (for example server)**:
+- - Given ``s``, calculates ``w' = u ⊗ s``, rounds to bits → same ss.
 
 3. **Session Key Derivation (KDF):**
-- keyMaterial = SHAKE256(salt || ss || "session-key", 64).
-- Split into sessionKey (32 bytes) and macKey (32 bytes).
+- ``keyMaterial`` = SHAKE256(salt || ss || "session-key", 64).
+- Split into ``sessionKey (32 bytes)`` and ``macKey (32 bytes)``.
 
 4. **Message Encryption (AEAD):**
-- A header (12 bytes) is generated: timestamp (8) + sequence (4).
-- Encryption: ciphertext = streamCipher.encrypt(plaintext) (XOR with gamma).
-- mac = SHAKE256(macKey || header || ciphertext, 32).
-- Resulting message: header || ciphertext || mac.
+- A ``header (12 bytes)`` is generated: ``timestamp (8) + sequence (4)``.
+- Encryption: ``ciphertext = streamCipher.encrypt(plaintext)`` (XOR with gamma).
+- ``mac = SHAKE256(macKey || header || ciphertext, 32)``.
+- Resulting message: ``header`` || ``ciphertext`` || ``mac``.
 
 5. **Decryption:**
 - Header, ciphertext, and mac are extracted.
-- The mac (constant-time) is checked.
+- The ``mac`` (constant-time) is checked.
 - The timestamp (with a 5-minute tolerance) and sequence (for replay protection) are checked.
-- plaintext = streamCipher.decrypt(ciphertext).
+- ``plaintext = streamCipher.decrypt(ciphertext)``.
 
 > More detailed infomration [can be found here](https://github.com/DevsDaddy/quarkdash/wiki/Full-description-of-the-algorithm)
 
