@@ -14,6 +14,22 @@ cd ./quarkdash
 
 > **QuarkDash can be used at client and server**. The library is written on typescript.
 
+## Library structure
+```
+/benchmarks/      # Benchmarks folder
+/src/             # Source code folder
+  cipher.ts       # Different cipher implementations (Gimli and ChaCha20 out-of-the-box)
+  crypto.ts       # General QuarkDash module
+  index.ts        # Main module
+  kdf.ts          # KDF (based on SHAKE256) implementation
+  mac.ts          # MAC (based on SHAKE256) implementation
+  ringlwe.ts      # Ring-LWE implementation
+  types.ts        # QuarkDash basic types
+  utils.ts        # Crypto utils for QuarkDash
+/dist/            # Builded library
+/test/            # General tests (can be launched with jest)
+```
+
 ---
 
 ## Basic example
@@ -40,5 +56,19 @@ const enc = await alice.encrypt(plain);
 const dec = await bob.decrypt(enc);
 expect(QuarkDashUtils.bytesToText(dec)).toBe('Hello QuarkDash 🔒!');
 ```
+
+---
+
+### NPM Commands
+
+| Command             | Usage                 |
+|---------------------|-----------------------|
+| npm run clean       | Clean build           |
+| npm run build       | Main build exec       |
+| npm run build:esm   | Build esm module      |
+| npm run build:cjs   | Build commonjs module |
+| npm run build:types | Build types only      |
+| npm run test        | Run basic tests       |
+| npm run bench       | Run basic benchmakr   |
 
 > Need more examples? [Visit an examples page](https://github.com/DevsDaddy/quarkdash/wiki/Encryption-examples)
