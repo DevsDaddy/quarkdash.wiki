@@ -15,3 +15,4 @@
 | QuarkDashMAC | mac.ts | MAC implemenataion using SHAKE256 |
 | QuarkDashKeyExchange | ringlwe.ts | Key exchange implementation (Ring-LWE) |
 | QuarkDashUtils | utils.ts | Util methods for QuarkDash Crypto |
+| Shake256 | shake.ts | SHAKE-256 Keccak Implementation for QuarkDash Crypto |
