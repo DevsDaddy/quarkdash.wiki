@@ -52,7 +52,7 @@
 The **difference** ``w - w' = e⊗s' - e'⊗s`` is a small error that **does not affect rounding**.
 
 ### 3. Session Key Derivation (KDF)
-- Uses **SHAKE256** (emulated via multiple **SHA-256**).
+- Uses **SHAKE256** (Keccak implementation).
 - **Input:** ``sharedSecret (256 bits)``, ``random salt (32 bytes)``, ``"session-key"`` label.
 - **Output:** 64 bytes of ``key material``.
 - **Divided into:**
