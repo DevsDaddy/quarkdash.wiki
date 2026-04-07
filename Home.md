@@ -13,6 +13,7 @@ Welcome to **QuarkDash Crypto** library wiki. Here you can find comprehensive do
 - [Comparison with AES/RSA etc](https://github.com/DevsDaddy/quarkdash/wiki/Comparison-of-algorithms)
 - [Encryption examples](https://github.com/DevsDaddy/quarkdash/wiki/Encryption-examples)
 - [Full algorithm description](https://github.com/DevsDaddy/quarkdash/wiki/Full-description-of-the-algorithm)
+- [About Ring-LWE with comparison](https://github.com/DevsDaddy/quarkdash/wiki/About-Ring%E2%80%90LWE)
 - [Class reference](https://github.com/DevsDaddy/quarkdash/wiki/Class-reference)
 
 ---
