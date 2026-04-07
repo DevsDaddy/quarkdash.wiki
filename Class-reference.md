@@ -16,3 +16,5 @@
 | QuarkDashKeyExchange | ringlwe.ts | Key exchange implementation (Ring-LWE) |
 | QuarkDashUtils | utils.ts | Util methods for QuarkDash Crypto |
 | Shake256 | shake.ts | SHAKE-256 Keccak Implementation for QuarkDash Crypto |
+| SHA256 | sha.ts | SHA-256 Implementation for QuarkDash Crypto |
+| SHA512 | sha.ts | Implementation for QuarkDash Crypto |
