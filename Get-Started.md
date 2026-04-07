@@ -26,6 +26,7 @@ cd ./quarkdash
   ringlwe.ts      # Ring-LWE implementation
   types.ts        # QuarkDash basic types
   utils.ts        # Crypto utils for QuarkDash
+  shake.ts        # Shake-256 Keccak implementation
 /dist/            # Builded library
 /test/            # General tests (can be launched with jest)
 ```
