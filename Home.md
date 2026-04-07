@@ -30,7 +30,7 @@ This library can be used as shared solution for client and server. Written on **
 ### 🔒 General Components
 - **Asymmetric key exchange** – Ring-LWE (N=256, Q=7681) based on NTT;
 - **Symmetric encryption** – With ChaCha20 (RFC 7539) or lightweight Gimli ciphers.
-- **Key Derivation Function (KDF)** – Based on fast SHAKE256 (emulated via SHA-256).
+- **Key Derivation Function (KDF)** – Based on fast SHAKE256 (Keccak based).
 - **Message Authentication Code (MAC)** – Based on SHAKE256 with key.
 - **Replay protection** – timestamp + sequence number.
 
