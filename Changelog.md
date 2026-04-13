@@ -3,6 +3,16 @@ Here you can find information about all stable algorithm versions.
 
 ---
 
+# v.1.1.0
+Meet the updated **QuarkDash Crypto**. This version provide a production-ready optimization for heavy calculations inside.
+
+**What's new in 1.1.0?**
+- Refactored and optimized **ChaCha** and **Gimli** ciphers;
+- Optimized pure TypeScript **SHAKE256** and **MAC** implementation (speed-up x10 times);
+- Added **WASM** implementation (written on C) for **SHAKE256** implementation with fallback if not supported;
+
+---
+
 ### v.1.0.8
 This release includes security fixes based on ``Math.random`` unsafe function in **QuarkDash Key Exchange** module. [Issue](https://github.com/DevsDaddy/quarkdash/issues/13)
 
