@@ -7,6 +7,7 @@
 - [Full algorithm description](https://github.com/DevsDaddy/quarkdash/wiki/Full-description-of-the-algorithm)
 - [Ring-LWE](https://github.com/DevsDaddy/quarkdash/wiki/About-Ring%E2%80%90LWE)
 - [Class reference](https://github.com/DevsDaddy/quarkdash/wiki/Class-reference)
+- [Changelog](https://github.com/DevsDaddy/quarkdash/wiki/Changelog)
 
 ## Contacts
 **Email:** ilya@neurosell.top
