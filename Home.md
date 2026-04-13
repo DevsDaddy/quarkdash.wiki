@@ -41,6 +41,7 @@ This library can be used as shared solution for client and server. Written on **
 - **Forward secrecy** – compromising a long-term key does not reveal past sessions.
 - **Built-in protection** against replay, timing attacks, and counterfeiting.
 - **Flexibility** – choice of cipher (ChaCha20/Gimli), synchronous and asynchronous API.
+- **WASM** support for heavy calculations with fallback;
 
 ---
 ## Contribution
