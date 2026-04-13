@@ -2,19 +2,22 @@
 
 ## Class reference
 
-| Class / Type | Stored in | Description |
-| -------- | -------- | -------- |
-| CipherFactory | cipher.ts | Cipher factory class |
-| QuarkDashChaCha | cipher.ts | ChaCha20 implementation for QuarkDash Crypto |
-| QuarkDashGimli | cipher.ts | Gimli cipher implementation for QuarkDash Crypto |
-| CipherType | cipher.ts | ENUM for cipher type selection in QuarkDash options and CipherFactory |
-| QDEncryptedPacket | crypto.ts | Encrypted packet for QuarkDash |
-| QuarkDashOptions | crypto.ts | QuarkDash Crypto class options |
-| QuarkDash | crypto.ts | General QuarkDash Crypto class |
-| QuarkDashKDF | kdf.ts | KDF implemenation using SHAKE256 |
-| QuarkDashMAC | mac.ts | MAC implemenataion using SHAKE256 |
-| QuarkDashKeyExchange | ringlwe.ts | Key exchange implementation (Ring-LWE) |
-| QuarkDashUtils | utils.ts | Util methods for QuarkDash Crypto |
-| Shake256 | shake.ts | SHAKE-256 Keccak Implementation for QuarkDash Crypto |
-| SHA256 | sha.ts | SHA-256 Implementation for QuarkDash Crypto |
-| SHA512 | sha.ts | Implementation for QuarkDash Crypto |
+| Class / Type | Description |
+| -------- | -------- |
+| CipherFactory | Cipher factory class |
+| QuarkDashChaCha | ChaCha20 implementation for QuarkDash Crypto |
+| QuarkDashGimli | Gimli cipher implementation for QuarkDash Crypto |
+| CipherType | ENUM for cipher type selection in QuarkDash options and CipherFactory |
+| QDEncryptedPacket | Encrypted packet for QuarkDash |
+| QuarkDashOptions | QuarkDash Crypto class options |
+| QuarkDash | General QuarkDash Crypto class |
+| QuarkDashKDF | KDF implemenation using SHAKE256 |
+| QuarkDashMAC | MAC implemenataion using SHAKE256 |
+| BaseRingLWE | Base class for RLWE exchange implementation (Ring-LWE and Radical Ring-LWE) |
+| QuarkDashRLWE | Ring-LWE |
+| QuarkDashRRLWE | Radical Ring-LWE |
+| QuarkDashUtils | Util methods for QuarkDash Crypto |
+| Shake256 | SHAKE-256 Keccak Implementation for QuarkDash Crypto |
+| Shake256Wasm | Wrapper for SHAKE-256 Wasm implementation |
+| SHA256 | SHA-256 Implementation for QuarkDash Crypto |
+| SHA512 | Implementation for QuarkDash Crypto |
