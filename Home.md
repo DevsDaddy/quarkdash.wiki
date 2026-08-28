@@ -29,19 +29,25 @@ This library can be used as shared solution for client and server. Written on **
 🔹 **Production ready** with benchmarks;
 
 ### 🔒 General Components
-- **Asymmetric key exchange** – Ring-LWE (N=256, Q=7681) based on NTT;
-- **Symmetric encryption** – With ChaCha20 (RFC 7539) or lightweight Gimli ciphers.
-- **Key Derivation Function (KDF)** – Based on fast SHAKE256 (Keccak based).
-- **Message Authentication Code (MAC)** – Based on SHAKE256 with key.
-- **Replay protection** – timestamp + sequence number.
+- **Asymmetric key exchange**: Ring-LWE (N=256, Q=7681, ROOT=5685) / R-Ring-LWE (Q=12289, ROOT=8340) with hardened NTT + 1-bit per-coeff reconciliation hint (ciphertext 544 B, backward-compatible with 512 B);
+- **Symmetric encryption**: ChaCha20 (RFC 7539) or lightweight Gimli with **lazy keystream generation**;
+- **Key Derivation Function (KDF)**: SHAKE256 + HKDF-style expand (fixed, loop bug fixed, deterministic zero-salt for session);
+- **Message Authentication Code (MAC)**: SHAKE256(key‖data) 32 B, constant-time verify, `signTwo` zero-copy;
+- **Hash**: SHA-256 / SHA-512 (padding & length fixed for 55/56 and 111/112 edge blocks) and SHAKE-256 (Keccak-f from `js-sha3`, correct domain separation `0x1F`/`0x80`, empty-input & multi-block squeeze, C/WASM synced);
+- **Replay protection**: timestamp + sequence number + sliding window;
+- **Passphrase KDF**: PBKDF2-HMAC-SHA256 / Argon2id-lite;
+- **Transports**: WebSocket / HTTP / gRPC integrations.
 
 ### ⭐ Key Features
-- **Quantum stability** – not broken by Shor and Grover's algorithms;
-- **Performance** – encryption up to 2.8 GB/s, session establishment ~10 ms;
-- **Forward secrecy** – compromising a long-term key does not reveal past sessions.
-- **Built-in protection** against replay, timing attacks, and counterfeiting.
-- **Flexibility** – choice of cipher (ChaCha20/Gimli), synchronous and asynchronous API.
-- **WASM** support for heavy calculations with fallback;
+- **Quantum stability**: not broken by Shor and Grover's algorithms;
+- **Performance**: encryption up to 2.8 GB/s, session establishment ~10 ms;
+- **Forward secrecy**: compromising a long-term key does not reveal past sessions;
+- **Lazy keystream**: seekable, cached, zero-copy XOR via `ChaChaKeystream` / `GimliKeystream`;
+- **Re-keying (Key rotation)**: `rekey()` / `applyRekey()` with policy by bytes / messages / time limit (order fixed: encrypt-then-derive);
+- **Passphrase**: Human-readable `pbkdf2` / `argon2id` lite keys and `generateSalt()`;
+- **Hardened Secured NTT**: blinding, double-check, constant-time, polynome validation, correct primitive roots, bit-reversed Cooley-Tukey and cross-rounding hint;
+- **Transports**: native simple wrappers for `WebSocket` / `gRPC` / `HTTP` transport;
+- **Flexibility** – ChaCha20/Gimli, sync and async API, per-message nonce;
 
 ---
 ## Contribution
