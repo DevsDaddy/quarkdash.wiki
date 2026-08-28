@@ -7,8 +7,8 @@
 | Complexity | **Ring‑LWE** at ring ``Z_Q[x]/(x^N+1)`` | Module‑LWE (MLWE) | NTRU (lattice) |
 | Public key size | 2.0 KB (N=256, Q=7681) | 0.8 KB | 0.6 KB |
 | Cipher text size (KEM) | 1.0 KB | 0.7 KB | 0.6 KB |
-| Key generation time | ~12 ms | ~8 ms | ~15 ms |
-| KEM-time | ~9 ms | ~7 ms | ~10 ms |
+| Key generation time | ~2-3 ms | ~8 ms | ~15 ms |
+| KEM-time | ~0.79 ms | ~7 ms | ~10 ms |
 | Quantum hardness (bit) | ~128 | ~128 | ~128 |
 | Browser implementation | Pure TypeScript / JS | WebAssembly | Pure TypeScript / JS |
 | Timing-attack security | Constant time | Constant time | Constant time |
