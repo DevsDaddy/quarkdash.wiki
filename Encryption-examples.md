@@ -1,139 +1,138 @@
-### JSON encryption
+### Advanced Examples
+
+#### Lazy Keystream Generation
+
 ```typescript
-/* Import modules */
-import {CipherType, QuarkDash, QuarkDashUtils} from "../src";
+import { QuarkDashChaCha, QuarkDashGimli } from "quarkdash";
 
-const client = new QuarkDash({ cipher: CipherType.ChaCha20 });
-const server = new QuarkDash({ cipher: CipherType.ChaCha20 });
+const key = QuarkDashUtils.randomBytes(32);
+const nonce = QuarkDashUtils.randomBytes(12);
 
-/* Generate key pair */
-const clientPub = await client.generateKeyPair();
-const serverPub = await server.generateKeyPair();
+// For example, using ChaCha20: seekable, cached, lazy
+const chacha = new QuarkDashChaCha(key, nonce);
+const ks = chacha.createKeystream(); // ChaChaKeystream extends LazyKeystream
+const chunk = ks.getBytes(1024, 512); // custom offset without generation from scratch
+const out = ks.xor(plain, 1024); // XOR with offset
+ks.seek(0);
+const stream = ks.blocks(0); // 64B block generator
+const block0 = stream.next().value;
 
-/* Initialize session */
-const ciphertext = await client.initializeSession(serverPub, true) as Uint8Array;
-await server.initializeSession(clientPub, false);
-await server.finalizeSession(ciphertext);
+// Gimli is similar with 48B block
+const gimli = new QuarkDashGimli(key, nonce);
+const gks = gimli.createKeystream();
+const enc = gks.xor(plain, 0);
 
-/* Encrypt and decrypt JSON */
-const plain = QuarkDashUtils.textToBytes(JSON.stringify({
-   message: "Hello world"
-}));
-const enc = await client.encrypt(plain);
-const dec = await server.decrypt(enc);
+// Integrate with QuarkDash with per-message nonce = metadata (12B), keystream is not resuable
+const qd = new QuarkDash({
+  cipher: CipherType.ChaCha20,
+  usePerMessageNonce: true,
+});
 ```
 
-### Basic tests
+#### Re-keying / Key Rotation
+
 ```typescript
-import {CipherType, QuarkDash, QuarkDashUtils} from "../src";
-
-describe('QuarkDash crypto algorithm tests', () => {
-    let alice: QuarkDash;
-    let bob: QuarkDash;
-    let alicePub: Uint8Array;
-    let bobPub: Uint8Array;
-    let ciphertext: Uint8Array;
-
-    /* Create crypto assets */
-    beforeAll(async () => {
-        alice = new QuarkDash({ cipher: CipherType.ChaCha20 });
-        bob = new QuarkDash({ cipher: CipherType.ChaCha20 });
-        alicePub = await alice.generateKeyPair();
-        bobPub = await bob.generateKeyPair();
-        ciphertext = await alice.initializeSession(bobPub, true) as Uint8Array;
-        await bob.initializeSession(alicePub, false);
-        await bob.finalizeSession(ciphertext);
-    });
-
-    /* Empty data test */
-    test('Empty data', async () => {
-        const plain = new Uint8Array(0);
-        const enc = await alice.encrypt(plain);
-        const dec = await bob.decrypt(enc);
-        expect(dec.length).toBe(0);
-    });
-
-    /* Simple UTF-8 Encryption */
-    test('Simple UTF-8 Text Encryption using Gimli Cipher', async () => {
-        const alice = new QuarkDash({ cipher: CipherType.Gimli });
-        const bob = new QuarkDash({ cipher: CipherType.Gimli });
-        const alicePub = await alice.generateKeyPair();
-        const bobPub = await bob.generateKeyPair();
-
-        const ciphertext = await alice.initializeSession(bobPub, true) as Uint8Array;
-        await bob.initializeSession(alicePub, false);
-        await bob.finalizeSession(ciphertext);
-
-        const plain = QuarkDashUtils.textToBytes('Hello QuarkDash 🔒!');
-        const enc = await alice.encrypt(plain);
-        const dec = await bob.decrypt(enc);
-        expect(QuarkDashUtils.bytesToText(dec)).toBe('Hello QuarkDash 🔒!');
-    });
-
-    /* Large Data (1MB) */
-    test('Large data (64KB)', async () => {
-        const plain = QuarkDashUtils.randomBytes(1024 * 64);
-        const enc = await alice.encrypt(plain);
-        const dec = await bob.decrypt(enc);
-        expect(dec).toEqual(plain);
-    });
-
-    /* Reply attack prevention test */
-    test('Replay attack prevention', async () => {
-        const plain = QuarkDashUtils.textToBytes('test');
-        const enc = await alice.encrypt(plain);
-        // Pass in first time
-        await bob.decrypt(enc);
-        // Can't pass in second time
-        await expect(bob.decrypt(enc)).rejects.toThrow('Replay detected');
-    });
-
-    /* MAC corruption test */
-    test('MAC corruption', async () => {
-        const plain = QuarkDashUtils.textToBytes('test');
-        const enc = await alice.encrypt(plain);
-        // Изменяем последний байт MAC
-        enc[enc.length - 1] ^= 0xFF;
-        await expect(bob.decrypt(enc)).rejects.toThrow('MAC verification failed');
-    });
-
-    /* Concurrent sessions test */
-    test('Concurrent sessions', async () => {
-        const sessions = [];
-        for (let i = 0; i < 5; i++) {
-            const a = new QuarkDash({ cipher: CipherType.ChaCha20 });
-            const b = new QuarkDash({ cipher: CipherType.ChaCha20 });
-            const aPub = await a.generateKeyPair();
-            const bPub = await b.generateKeyPair();
-            const ct = await a.initializeSession(bPub, true) as Uint8Array;
-            await b.initializeSession(aPub, false);
-            await b.finalizeSession(ct);
-            sessions.push({ a, b });
-        }
-        await Promise.all(sessions.map(async (s, idx) => {
-            const msg = QuarkDashUtils.textToBytes(`msg${idx}`);
-            const enc = await s.a.encrypt(msg);
-            const dec = await s.b.decrypt(enc);
-            expect(QuarkDashUtils.bytesToText(dec)).toBe(`msg${idx}`);
-        }));
-    });
-
-    // Sync tests (only for supported environment)
-    if (typeof crypto !== 'undefined' && crypto.subtle === undefined) {
-        // Node.js sync methods
-        test('Sync API', () => {
-            const aliceSync = new QuarkDash({ cipher: CipherType.ChaCha20 });
-            const bobSync = new QuarkDash({ cipher: CipherType.ChaCha20 });
-            const alicePubSync = aliceSync.generateKeyPairSync();
-            const bobPubSync = bobSync.generateKeyPairSync();
-            const ciphertextSync = aliceSync.initializeSessionSync(bobPubSync, true);
-            bobSync.initializeSessionSync(alicePubSync, false);
-            bobSync.finalizeSessionSync(ciphertextSync!);
-            const plain = QuarkDashUtils.textToBytes('sync test');
-            const enc = aliceSync.encryptSync(plain);
-            const dec = bobSync.decryptSync(enc);
-            expect(QuarkDashUtils.bytesToText(dec)).toBe('sync test');
-        });
-    }
+const alice = new QuarkDash({
+  cipher: CipherType.ChaCha20,
+  rekey: {
+    policy: { afterBytes: 64 * 1024 * 1024, afterMessages: 10_000 },
+    autoRekey: false,
+  },
 });
+const bob = new QuarkDash({ cipher: CipherType.ChaCha20 });
+// ... handshake ...
+// Can be used by request
+const token = await alice.rekey(); // generates salt, with local rotation and returns encrypted message
+await bob.applyRekey(token); // peer applys same salt
+
+// sync-mode variant
+const tokenSync = alice.rekeySync();
+bob.applyRekeySync(tokenSync);
+
+// Local rotation without exchange (deterministic, for tests)
+alice.rotateKeysLocal(salt); // or async variant with await alice.rotateKeysLocalAsync()
+
+// Policy and stats
+if (alice.needsRekey()) await alice.rekey();
+console.log(alice.getRekeyStats()); // { counter, bytesEncrypted, messagesEncrypted, lastRekeyTime }
+alice.setRekeyPolicy({ afterMessages: 5000 });
+console.log(alice.getRekeyCounter());
+```
+
+#### Passphrase (in PBKDF2 / Argon2id-lite mode)
+
+```typescript
+import { QuarkDashPassphrase, QuarkDashUtils } from "quarkdash";
+
+// PBKDF2-HMAC-SHA256: RFC 6070 compatible (SHA256)
+const salt = QuarkDashPassphrase.generateSalt(32);
+const key1 = QuarkDashPassphrase.pbkdf2Sync("password", salt, 100_000, 32);
+const key1a = await QuarkDashPassphrase.pbkdf2("password", salt, 100_000, 32); // uses Node crypto if available
+
+// Argon2id-lite (memory-hard, using SHAKE256)
+const key2 = QuarkDashPassphrase.argon2idSync("password", salt, 32, 3, 32); // memoryCost KB, timeCost
+const { key, salt: newSalt } = await QuarkDashPassphrase.derive("my secret", {
+  algorithm: "argon2id",
+  memoryCost: 64,
+});
+
+// For QuarkDash: 64B for session+mac
+const { sessionKey, macKey } = await QuarkDashPassphrase.deriveKeyForQuarkDash(
+  "password",
+  salt,
+  { algorithm: "pbkdf2", iterations: 200_000 },
+);
+```
+
+#### Hardened Secured NTT
+
+```typescript
+import { BaseRingLWE } from "quarkdash";
+
+const lwe = new BaseRingLWE();
+lwe.setNTTProtection({
+  enabled: true, // enable / disable all security methods
+  blinding: true, // random blinding factor (a* r, b* r^{-1})
+  doubleCheck: true, // compute again and compare
+  validateInputs: true, // validate polynome length / range
+});
+console.log(lwe.getNTTProtection());
+// Automatically apply in generateKeyPair / encapsulate / decapsulate,
+// serialization is normalize coefficient ((v%Q)+Q)%Q, deserialization skip >=Q
+```
+
+#### Transports — WebSocket / HTTP / gRPC
+
+```typescript
+import { QuarkDashWebSocket, QuarkDashHTTP, QuarkDashGRPC } from "quarkdash";
+
+// WebSocket: wrapper works with any WSLike (ws / browser WebSocket)
+const qdWsAlice = QuarkDashWebSocket.wrap(aliceQD, rawWs);
+await qdWsAlice.send("hello ws");
+await qdWsAlice.sendJSON({ type: "msg", data: 123 });
+qdWsAlice.onDecrypted((plain: Uint8Array) =>
+  console.log(QuarkDashUtils.bytesToText(plain)),
+);
+
+// HTTP: body encryption + header x-qd-encrypted
+const httpAlice = new QuarkDashHTTP(aliceQD);
+const httpBob = new QuarkDashHTTP(bobQD);
+const { body, headers } = await httpAlice.encryptBody({ hello: "world" });
+const obj = await httpBob.decryptToJSON(body);
+// as Express middleware
+app.use(new QuarkDashHTTP(qd).expressMiddleware());
+// as fetch wrapper
+const secureFetch = new QuarkDashHTTP(qd).createFetchWrapper(fetch);
+await secureFetch("https://api.example.com/data", {
+  method: "POST",
+  body: JSON.stringify(payload),
+});
+
+// gRPC: interceptor / wrapper
+const grpcAlice = new QuarkDashGRPC(aliceQD);
+const grpcBob = new QuarkDashGRPC(bobQD);
+const enc = await grpcAlice.encryptMessage(payload);
+const dec = await grpcBob.decryptMessage(enc);
+const wrappedClient = grpcAlice.wrapClient(originalGrpcClient);
+const serverHandler = grpcBob.serverInterceptor();
 ```
