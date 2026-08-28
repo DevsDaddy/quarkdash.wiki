@@ -8,14 +8,18 @@
 3. **Message authentication** via SHAKE256-MAC;
 4. **Protection against replay** attacks using timestamps and sequence numbers;
 
-> This protocol is recommended for systems that require long-term data confidentiality (archives, financial transactions, government communications), as well as for high-load real-time applications.
+> This protocol is recommended for systems that require long-term data confidentiality (archives, financial transactions, government communications, AI RAG), as well as for high-load real-time applications.
 
 ### ⭐ Key Features
-- **Quantum stability** – not broken by Shor and Grover's algorithms;
-- **Performance** – encryption up to 2.8 GB/s, session establishment ~10 ms;
-- **Forward secrecy** – compromising a long-term key does not reveal past sessions.
-- **Built-in protection** against replay, timing attacks, and counterfeiting.
-- **Flexibility** – choice of cipher (ChaCha20/Gimli), synchronous and asynchronous API.
+- **Quantum stability**: not broken by Shor and Grover's algorithms;
+- **Performance**: encryption up to 2.8 GB/s, session establishment ~3 ms;
+- **Forward secrecy**: compromising a long-term key does not reveal past sessions;
+- **Lazy keystream**: seekable, cached, zero-copy XOR via `ChaChaKeystream` / `GimliKeystream`;
+- **Re-keying (Key rotation)**: `rekey()` / `applyRekey()` with policy by bytes / messages / time limit (order fixed: encrypt-then-derive);
+- **Passphrase**: Human-readable `pbkdf2` / `argon2id` lite keys and `generateSalt()`;
+- **Hardened Secured NTT**: blinding, double-check, constant-time, polynome validation, correct primitive roots, bit-reversed Cooley-Tukey and cross-rounding hint;
+- **Transports**: native simple wrappers for `WebSocket` / `gRPC` / `HTTP` transport;
+- **Flexibility** – ChaCha20/Gimli, sync and async API, per-message nonce;
 
 ---
 
@@ -30,19 +34,23 @@
 - **Initiator (for example client)**:
 - - Generates small ``s'``, ``e'``, calculates ``u = a ⊗ s' + e'``.
 - - Calculates ``w = b ⊗ s'``, rounds to bits → shared secret ss.
-- - Sends ``u`` (ciphertext).
+- - Sends ``u`` (ciphertext + 32B ``hint``) = 544 bytes.
 - **Recipient (for example server)**:
 - - Given ``s``, calculates ``w' = u ⊗ s``, rounds to bits → same ss.
+- - Extract ``hint`` to apply for some errors.
 
 3. **Session Key Derivation (KDF):**
-- ``keyMaterial`` = SHAKE256(salt || ss || "session-key", 64).
+- ``keyMaterial`` = SHAKE256(salt || ss || "session-key", 64) with **HKDF-like Extenstion**: ``T(i) = SHAKE256(PRK || T(i-1) || info || i)``.
+- **Apply deterministic salt** (32 zero bytes).
 - Split into ``sessionKey (32 bytes)`` and ``macKey (32 bytes)``.
+- When a session is finalized, the recipient's own public key is hashed (``decapsulate(myPublicKey)``).
 
 4. **Message Encryption (AEAD):**
 - A ``header (12 bytes)`` is generated: ``timestamp (8) + sequence (4)``.
 - Encryption: ``ciphertext = streamCipher.encrypt(plaintext)`` (XOR with gamma).
 - ``mac = SHAKE256(macKey || header || ciphertext, 32)``.
 - Resulting message: ``header`` || ``ciphertext`` || ``mac``.
+- Key rotation (rekeying) is performed in the encrypt-then-derive order, which ensures that the token can be decrypted using old keys on both sides.
 
 5. **Decryption:**
 - Header, ciphertext, and mac are extracted.
