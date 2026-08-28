@@ -5,14 +5,18 @@
 | Class / Type | Description |
 | -------- | -------- |
 | CipherFactory | Cipher factory class |
+| LazyKeystream | Lazy keystream basic implementation |
 | QuarkDashChaCha | ChaCha20 implementation for QuarkDash Crypto |
 | QuarkDashGimli | Gimli cipher implementation for QuarkDash Crypto |
+| ChaChaKeystream | ChaCha implementation with Keystream support |
+| GimliKeystream | Gimli implementation with Keystream support |
 | CipherType | ENUM for cipher type selection in QuarkDash options and CipherFactory |
 | QDEncryptedPacket | Encrypted packet for QuarkDash |
 | QuarkDashOptions | QuarkDash Crypto class options |
 | QuarkDash | General QuarkDash Crypto class |
 | QuarkDashKDF | KDF implemenation using SHAKE256 |
 | QuarkDashMAC | MAC implemenataion using SHAKE256 |
+| QuarkDashPassphrase | Passphrase support implementation |
 | BaseRingLWE | Base class for RLWE exchange implementation (Ring-LWE and Radical Ring-LWE) |
 | QuarkDashRLWE | Ring-LWE |
 | QuarkDashRRLWE | Radical Ring-LWE |
